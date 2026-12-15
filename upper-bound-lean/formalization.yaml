@@ -1,0 +1,206 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "An Upper Bound for the Barnard-Steinerberger Constant"
+  description: >-
+    We prove in Lean 4 that for every nonnegative Lebesgue-integrable function
+    f : R -> R there exists t in [0, 1] such that x |-> f(x) f(x + t) is
+    integrable and integral f(x) f(x + t) dx <= (8215343/20000000) *
+    (integral f(x) dx)^2, giving C_1c <= 0.41076715
+    (teorth/optimizationproblems entry 1c). Adapting Sonny's periodized
+    nonlinear rank-1 spike-background duality argument, the proof formalizes
+    the measure-theoretic periodization bridge, two-pass spike localization,
+    and a 7-region degree-24 trigonometric dual certificate in Mathlib.
+  authors:
+    - "G. Du"
+  license: "CC-BY-NC-SA-4.0"
+  responsible_maintainers:
+    - "G. Du"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.NT"
+    - "math.CO"
+  msc2020:
+    - "42A85"
+    - "11B30"
+    - "26D15"
+
+sources:
+  - title: "Certified nonlinear upper bound C_1c <= 16430687/40000000 = 0.410767175 for the Barnard-Steinerberger autocorrelation constant"
+    authors:
+      - "Sonny"
+    id: "doi:10.5281/zenodo.24730598"
+    type: "other"
+    location: "Zenodo (2026)"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: >-
+      Sonny introduced the periodized nonlinear rank-1 spike-background duality
+      method, reporting the candidate bound 16430687/40000000 = 0.410767175
+      (pending independent verification) using a four-region certificate
+      verified with Python/Arb and auxiliary Lean checks. We adapt Sonny's
+      argument using new rational certificates and formalize the periodization
+      and localization steps in Mathlib without reusing code or certificate
+      data from [Son2026].
+  - title: "Three convolution inequalities on the real line with connections to additive combinatorics"
+    authors:
+      - "Richard C. Barnard"
+      - "Stefan Steinerberger"
+    id: "doi:10.1016/j.jnt.2019.07.001"
+    type: "paper"
+    location: "Journal of Number Theory 207 (2020), 42-55 (arXiv:1903.08731)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Theorem 2 gives the upper bound 0.411 ([BS2020])."
+  - title: "On optimal autocorrelation inequalities on the real line"
+    authors:
+      - "José Madrid"
+      - "João P. G. Ramos"
+    id: "doi:10.3934/cpaa.2020271"
+    type: "paper"
+    location: "Communications on Pure and Applied Analysis 20 (2021), no. 1, 369-388 (arXiv:2003.06962)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Equation (1.2) writes 1/(2(1 + theta_0)) explicitly, and Theorem 4.1
+      proves that ||(phi_hat)_+||_1 >= 1/(2(1 + theta_0)) for smooth
+      nonnegative even test functions supported in [-1, 1] with integral 1
+      ([MR2021]).
+  - title: "Generalized difference sets and autocorrelation integrals"
+    authors:
+      - "Noah Kravitz"
+    id: "doi:10.4064/aa200903-12-1"
+    type: "paper"
+    location: "Acta Arithmetica 199 (2021), no. 2, 199-219 (arXiv:2004.06611)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Relates generalized difference sets to the continuous autocorrelation
+      problem and constructs admissible step functions (Theorems 1.2 and 3.1,
+      [K2021]).
+  - title: "Mathematical exploration and discovery at scale"
+    authors:
+      - "Bogdan Georgiev"
+      - "Javier Gómez-Serrano"
+      - "Terence Tao"
+      - "Adam Zsolt Wagner"
+    id: "arxiv:2511.02864"
+    type: "paper"
+    location: "arXiv:2511.02864 (2025)"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Problem 6.6, equation (6.3), in arXiv:2511.02864v3 ([GGSTW2025])."
+  - title: "Optimization Constants in Mathematics: Constant 1c (Barnard-Steinerberger autocorrelation constant)"
+    contributors:
+      - name: "Damek Davis"
+        role: "maintainer"
+      - name: "Paata Ivanisvili"
+        role: "maintainer"
+      - name: "Terence Tao"
+        role: "maintainer"
+    id: "https://teorth.github.io/optimizationproblems/constants/1c.html"
+    type: "other"
+    location: "https://github.com/teorth/optimizationproblems/blob/main/constants/1c.md"
+    relationship: "background"
+    note: "Target definition and comparison table for constant 1c."
+
+status:
+  scope: >-
+    Proves AutocorrelationC1c.autocorrelation_upper_bound on Mathlib v4.36.0.
+    The Comparator challenge contains one deliberate placeholder excluded from
+    sorry_count.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "AutocorrelationC1c.autocorrelation_upper_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      prompting_notes: >-
+        Offline numerical scripts generated the rational trigonometric tables,
+        Pass-2 exclusion table, and 7-region dual certificates (scripts not
+        included). AI tools assisted with drafting and refactoring the Lean
+        proofs.
+
+related_formalizations:
+  - id: "doi:10.5281/zenodo.24730598"
+    relationship: "other"
+    note: >-
+      Sonny's earlier packet includes auxiliary Lean checks alongside Python/Arb
+      certificate verification. This repository adapts the mathematical
+      framework without reusing its Lean code or certificates and formalizes
+      the periodization and localization reduction in Mathlib.
+
+fidelity:
+  divergences: >-
+    Relative to teorth/optimizationproblems constants/1c.md: (1) nonnegativity
+    is stated pointwise (forall x, 0 <= f x) rather than almost everywhere
+    (equivalent up to modifying f on a null set); (2) the theorem exhibits a
+    shift t in [0, 1] and explicitly requires integrability of the translated
+    product x |-> f(x) f(x + t) to exclude the default zero value of the
+    Bochner integral for nonintegrable functions; (3) the optimal constant
+    C_1c itself is not defined as an infimum or minimum object in Lean.
+
+review:
+  status: "unreviewed"
+  notes: "No independent referee report is included."
+
+alignment:
+  namespace: "AutocorrelationC1c"
+  statements:
+    - source: "teorth/optimizationproblems constant 1c (Barnard-Steinerberger autocorrelation constant)"
+      lean: "AutocorrelationC1c.autocorrelation_upper_bound"
+      module: "Solution"
+      status: "proved"
+    - source: "Periodization of normalized L^1 densities onto period L_0 = 2 pi / x_0"
+      lean: "AutocorrelationC1c.construct_periodized_density"
+      module: "AutocorrelationC1c.PeriodizationBridge"
+      status: "proved"
+      note: >-
+        Transfers any normalized counterexample on R to a periodic density on
+        (-L_0/2, L_0/2] whose circular autocorrelation satisfies the required
+        lower bound almost everywhere and obeys a first-harmonic Fourier
+        deficit identity.
+    - source: "Two-pass flat-top trapezoidal spike localization and Pass-2 exclusion"
+      lean: "AutocorrelationC1c.localize_spike_mass"
+      module: "AutocorrelationC1c.ConcentrationExclusion"
+      status: "proved"
+      note: >-
+        Constructs by translation a periodized density with spike mass in
+        [40369/100000, 44785/100000] on [-269/20000, 269/20000] and second
+        central moment bound 2 a integral_{-S}^{S} (u - mu_S)^2 F(u) du <=
+        5413 / 10^9.
+    - source: "Continuous curvature bound on each grid cell"
+      lean: "AutocorrelationC1c.regionNegPhiDD_on_cell"
+      module: "AutocorrelationC1c.CurvatureSoundness"
+      status: "proved"
+    - source: "Penalized duality lower bound on each region"
+      lean: "AutocorrelationC1c.regionG_penalized_lower"
+      module: "AutocorrelationC1c.EnvelopeSoundness"
+      status: "proved"
+    - source: "Strict duality gap for each of the seven regions"
+      lean: "AutocorrelationC1c.region_duality_gap_strict"
+      module: "AutocorrelationC1c.EnvelopeSoundness"
+      status: "proved"
+    - source: "Seven-region degree-24 nonlinear spike-background duality contradiction"
+      lean: "AutocorrelationC1c.periodized_density_contradiction"
+      module: "AutocorrelationC1c.DualityContradiction"
+      status: "proved"
+      note: >-
+        Derives a contradiction from region_duality_gap_strict across
+        [40369/100000, 44800/100000].
