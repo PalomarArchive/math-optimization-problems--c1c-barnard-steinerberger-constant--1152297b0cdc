@@ -202,5 +202,6 @@ alignment:
       module: "AutocorrelationC1c.DualityContradiction"
       status: "proved"
       note: >-
-        Derives a contradiction from region_duality_gap_strict across
-        [40369/100000, 44800/100000].
+        Excludes the localized mass range [40369/100000, 44785/100000] using
+        seven certificates covering [40369/100000, 44800/100000] via
+        region_duality_gap_strict.
