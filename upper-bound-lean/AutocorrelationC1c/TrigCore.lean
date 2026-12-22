@@ -4,29 +4,45 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import AutocorrelationC1c.TrigTables
-
 
 @[expose] public section
 
 namespace AutocorrelationC1c
 
-noncomputable def freqX0 : ℝ := (4493409458 : ℝ) / (1000000000 : ℝ)
-noncomputable def targetM : ℝ := (8215343 : ℝ) / (20000000 : ℝ)
-noncomputable def paramR : ℝ := (443 : ℝ) / (100000 : ℝ)
-noncomputable def paramAlpha : ℝ := (67 : ℝ) / (200 : ℝ)
-noncomputable def paramR1 : ℝ := (1 + paramAlpha) * paramR / 2
-noncomputable def paramR2 : ℝ := (1 - paramAlpha) * paramR / 2
-noncomputable def paramS : ℝ := (269 : ℝ) / (20000 : ℝ)
-noncomputable def paramRho : ℝ := (21 : ℝ) / (12500 : ℝ)
+noncomputable def freqX0 : ℝ := (44939095 : ℝ) / (10000000 : ℝ)
+
+noncomputable def targetM : ℝ := (41075343 : ℝ) / (100000000 : ℝ)
+
+noncomputable def paramB : ℝ := (425 : ℝ) / (10 : ℝ)
 
 noncomputable def periodL0 : ℝ := 2 * Real.pi / freqX0
-noncomputable def thetaZero : ℝ := -Real.sin freqX0 / freqX0
-noncomputable def deficitDelta : ℝ := 1 - 2 * targetM * (1 + thetaZero)
-noncomputable def gridStep : ℝ := Real.pi / (768 : ℝ)
+
+def trigScale : Int := 1000000000000000
+
+theorem freqX0_pos : 0 < freqX0 := by unfold freqX0; norm_num
+theorem targetM_pos : 0 < targetM := by unfold targetM; norm_num
+theorem paramB_pos : 0 < paramB := by unfold paramB; norm_num
+
+theorem periodL0_bracket :
+    (139815572 : ℝ) / 100000000 < periodL0 ∧ periodL0 < (139815574 : ℝ) / 100000000 := by
+  have hpi1 : (314159265358979323846 : ℝ) / 100000000000000000000 < Real.pi := by
+    have := Real.pi_gt_d20; norm_num at this ⊢; linarith
+  have hpi2 : Real.pi < (314159265358979323847 : ℝ) / 100000000000000000000 := by
+    have := Real.pi_lt_d20; norm_num at this ⊢; linarith
+  unfold periodL0 freqX0
+  constructor
+  · rw [lt_div_iff₀ (by norm_num : (0 : ℝ) < 44939095 / 10000000)]; linarith
+  · rw [div_lt_iff₀ (by norm_num : (0 : ℝ) < 44939095 / 10000000)]; linarith
+
+theorem periodL0_pos : 0 < periodL0 := by linarith [periodL0_bracket.1]
+theorem periodL0_gt_one : 1 < periodL0 := by linarith [periodL0_bracket.1]
+theorem periodL0_lt_two : periodL0 < 2 := by linarith [periodL0_bracket.2]
+theorem two_mul_periodL0_gt_two : 2 < 2 * periodL0 := by linarith [periodL0_bracket.1]
 
 theorem mono_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hd : ∀ t ∈ Set.Icc a b, HasDerivAt f (f' t) t)
@@ -39,8 +55,8 @@ theorem mono_of_hasDerivAt_nonneg {f f' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
     have hpos : 0 < b - a := sub_pos.mpr hlt
     have hslope : 0 ≤ (f b - f a) / (b - a) := heq ▸ hnn c ⟨le_of_lt hc.1, le_of_lt hc.2⟩
     have hdiff : 0 ≤ f b - f a := by
-      have := mul_nonneg hslope (le_of_lt hpos)
-      rwa [div_mul_cancel₀ _ (ne_of_gt hpos)] at this
+      have := mul_nonneg hslope hpos.le
+      rwa [div_mul_cancel₀ _ hpos.ne'] at this
     linarith
 
 noncomputable def cosTaylorPoly : Nat → ℝ → ℝ
@@ -66,8 +82,7 @@ private theorem sinTaylorPoly_zero (n : Nat) : sinTaylorPoly n 0 = 0 := by
 private theorem hasDerivAt_sinTaylorPoly (n : Nat) (x : ℝ) :
     HasDerivAt (sinTaylorPoly n) (cosTaylorPoly n x) x := by
   induction n with
-  | zero =>
-    simpa [sinTaylorPoly, cosTaylorPoly] using hasDerivAt_id' x
+  | zero => simpa [sinTaylorPoly, cosTaylorPoly] using hasDerivAt_id' x
   | succ n ih =>
     have hterm : HasDerivAt
         (fun t : ℝ => (-1 : ℝ) ^ (n + 1) * t ^ (2 * n + 3) / ((Nat.factorial (2 * n + 3) : Nat) : ℝ))
@@ -162,102 +177,110 @@ theorem alternating_trig_taylor (k : Nat) :
       simp only [sinTaylorPoly_zero, Real.sin_zero, sub_self] at h; linarith
     exact ⟨hcosE, hsinE, hcosO, hsinO⟩
 
-theorem cos_le_quartic {x : ℝ} (hx : 0 ≤ x) :
-    Real.cos x ≤ 1 - x ^ 2 / 2 + x ^ 4 / 24 := by
-  have h := (alternating_trig_taylor 1).1 x hx
-  simp only [cosTaylorPoly, Nat.factorial] at h
-  norm_num at h; linarith
+theorem one_sub_cos_le_sq_div_two (x : ℝ) : 1 - Real.cos x ≤ x ^ 2 / 2 := by
+  have hpos : ∀ y ≥ 0, 1 - Real.cos y ≤ y ^ 2 / 2 := fun y hy => by
+    have h := (alternating_trig_taylor 0).2.2.1 y hy
+    simp only [cosTaylorPoly, Nat.factorial] at h; norm_num at h; linarith
+  by_cases hx : 0 ≤ x
+  · exact hpos x hx
+  · have := hpos (-x) (by linarith); rw [Real.cos_neg] at this; linarith
 
-private theorem hasDerivAt_shifted_sin (b t : ℝ) :
-    HasDerivAt (fun r => Real.sin (b + r)) (Real.cos (b + t)) t := by
-  simpa [Function.comp_def] using
-    (Real.hasDerivAt_sin (b + t)).comp t ((hasDerivAt_const t b).add (hasDerivAt_id t))
+theorem one_sub_cos_ge_chord {R u : ℝ} (hR0 : 0 < R) (hRpi : R ≤ Real.pi) (hu : |u| ≤ R) :
+    (1 - Real.cos R) / R ^ 2 * u ^ 2 ≤ 1 - Real.cos u := by
+  have hpos : ∀ t : ℝ, 0 ≤ t → t ≤ R → (1 - Real.cos R) / R ^ 2 * t ^ 2 ≤ 1 - Real.cos t := by
+    intro t ht0 htR
+    rcases eq_or_lt_of_le ht0 with rfl | ht_pos
+    · simp
+    · have hhalf : Real.sin (R / 2) / (R / 2) ≤ Real.sin (t / 2) / (t / 2) := by
+        have hderiv_nonpos : ∀ x ∈ Set.Icc (t / 2) (R / 2),
+            HasDerivAt (fun s => Real.sin s / s) ((x * Real.cos x - Real.sin x) / x ^ 2) x := fun x hx => by
+          have hx0 : x ≠ 0 := by linarith [hx.1, ht_pos]
+          exact ((Real.hasDerivAt_sin x).div (hasDerivAt_id x) hx0).congr_deriv (by dsimp [id]; ring)
+        have hnum_nonpos : ∀ x : ℝ, 0 ≤ x → x ≤ Real.pi / 2 → x * Real.cos x - Real.sin x ≤ 0 := fun x hx0 hxpi => by
+          have hm := mono_of_hasDerivAt_nonneg (f := fun s => Real.sin s - s * Real.cos s)
+            (f' := fun s => s * Real.sin s) hx0
+            (fun s _ => ((Real.hasDerivAt_sin s).sub ((hasDerivAt_id s).mul (Real.hasDerivAt_cos s))).congr_deriv (by dsimp [id]; ring))
+            (fun s hs => mul_nonneg hs.1 (Real.sin_nonneg_of_nonneg_of_le_pi hs.1 (by linarith [hs.2, Real.pi_pos])))
+          simp only [Real.sin_zero, zero_mul, sub_self] at hm; linarith
+        have hm := mono_of_hasDerivAt_nonneg (f := fun s => -(Real.sin s / s))
+          (f' := fun s => -((s * Real.cos s - Real.sin s) / s ^ 2)) (by linarith : t / 2 ≤ R / 2)
+          (fun x hx => (hderiv_nonpos x hx).neg)
+          (fun x hx => by
+            have hn := hnum_nonpos x (by linarith [hx.1, ht_pos]) (by linarith [hx.2, hRpi])
+            have hsq : 0 ≤ x ^ 2 := sq_nonneg x
+            exact neg_nonneg.mpr (div_nonpos_of_nonpos_of_nonneg hn hsq))
+        linarith
+      have hsn_R : 0 ≤ Real.sin (R / 2) / (R / 2) :=
+        div_nonneg (Real.sin_nonneg_of_nonneg_of_le_pi (by linarith) (by linarith)) (by linarith)
+      have hsq : (Real.sin (R / 2) / (R / 2)) ^ 2 ≤ (Real.sin (t / 2) / (t / 2)) ^ 2 :=
+        sq_le_sq' (by linarith) hhalf
+      have h2R : 1 - Real.cos R = 2 * Real.sin (R / 2) ^ 2 := by
+        have := Real.cos_two_mul' (R / 2); rw [show 2 * (R / 2) = R by ring] at this
+        nlinarith [Real.sin_sq_add_cos_sq (R / 2)]
+      have h2t : 1 - Real.cos t = 2 * Real.sin (t / 2) ^ 2 := by
+        have := Real.cos_two_mul' (t / 2); rw [show 2 * (t / 2) = t by ring] at this
+        nlinarith [Real.sin_sq_add_cos_sq (t / 2)]
+      rw [h2R, h2t]
+      have hmul := mul_le_mul_of_nonneg_right hsq (show 0 ≤ t ^ 2 / 2 by positivity)
+      have hRne : R ≠ 0 := hR0.ne'
+      have htne : t ≠ 0 := ht_pos.ne'
+      have hlhs : (Real.sin (R / 2) / (R / 2)) ^ 2 * (t ^ 2 / 2) = 2 * Real.sin (R / 2) ^ 2 / R ^ 2 * t ^ 2 := by
+        field_simp [hRne]
+      have hrhs : (Real.sin (t / 2) / (t / 2)) ^ 2 * (t ^ 2 / 2) = 2 * Real.sin (t / 2) ^ 2 := by
+        field_simp [htne]
+      rw [hlhs, hrhs] at hmul
+      exact hmul
+  have := hpos |u| (abs_nonneg u) hu
+  rwa [sq_abs, Real.cos_abs] at this
 
-private theorem hasDerivAt_shifted_cos (b t : ℝ) :
-    HasDerivAt (fun r => Real.cos (b + r)) (-Real.sin (b + t)) t := by
-  simpa [Function.comp_def] using
-    (Real.hasDerivAt_cos (b + t)).comp t ((hasDerivAt_const t b).add (hasDerivAt_id t))
+def chebT : Nat → ℝ → ℝ
+  | 0, _ => 1
+  | 1, t => t
+  | n + 2, t => 2 * t * chebT (n + 1) t - chebT n t
 
-theorem cos_taylor_rem2 (a u : ℝ) :
-    |Real.cos (a + u) - (Real.cos a - Real.sin a * u)| ≤ u ^ 2 / 2 := by
-  have hpos : ∀ (b t : ℝ), 0 ≤ t →
-      |Real.cos (b + t) - (Real.cos b - Real.sin b * t)| ≤ t ^ 2 / 2 := by
-    intro b t ht
-    have hsin : ∀ s ≥ 0, |Real.sin (b + s) - Real.sin b| ≤ s := by
-      intro s hs; rw [abs_le]; constructor
-      · have h := mono_of_hasDerivAt_nonneg (f := fun r => r + Real.sin (b + r) - Real.sin b)
-          (f' := fun r => 1 + Real.cos (b + r)) hs
-          (fun r _ => (((hasDerivAt_id r).add (hasDerivAt_shifted_sin b r)).sub
-            (hasDerivAt_const r (Real.sin b))).congr_deriv (by ring))
-          (fun r _ => by linarith [Real.neg_one_le_cos (b + r)])
-        simp only [add_zero] at h; linarith
-      · have h := mono_of_hasDerivAt_nonneg (f := fun r => r - Real.sin (b + r) + Real.sin b)
-          (f' := fun r => 1 - Real.cos (b + r)) hs
-          (fun r _ => (((hasDerivAt_id r).sub (hasDerivAt_shifted_sin b r)).add
-            (hasDerivAt_const r (Real.sin b))).congr_deriv (by ring))
-          (fun r _ => by linarith [Real.cos_le_one (b + r)])
-        simp only [add_zero] at h; linarith
-    rw [abs_le]; constructor
-    · have h := mono_of_hasDerivAt_nonneg
-        (f := fun s => Real.cos (b + s) - (Real.cos b - Real.sin b * s) + s ^ 2 / 2)
-        (f' := fun s => -(Real.sin (b + s) - Real.sin b) + s) ht
-        (fun s _ => (((hasDerivAt_shifted_cos b s).sub
-          ((hasDerivAt_const s (Real.cos b)).sub ((hasDerivAt_const s (Real.sin b)).mul (hasDerivAt_id s)))).add
-          ((hasDerivAt_pow 2 s).div_const 2)).congr_deriv (by ring))
-        (fun s hs => by linarith [(abs_le.mp (hsin s hs.1)).2])
-      simp only [add_zero] at h; linarith
-    · have h := mono_of_hasDerivAt_nonneg
-        (f := fun s => s ^ 2 / 2 - (Real.cos (b + s) - (Real.cos b - Real.sin b * s)))
-        (f' := fun s => s + (Real.sin (b + s) - Real.sin b)) ht
-        (fun s _ => (((hasDerivAt_pow 2 s).div_const 2).sub
-          ((hasDerivAt_shifted_cos b s).sub
-          ((hasDerivAt_const s (Real.cos b)).sub ((hasDerivAt_const s (Real.sin b)).mul (hasDerivAt_id s))))).congr_deriv (by ring))
-        (fun s hs => by linarith [(abs_le.mp (hsin s hs.1)).1])
-      simp only [add_zero] at h; linarith
-  by_cases hu : 0 ≤ u
-  · exact hpos a u hu
-  · have h := hpos (-a) (-u) (by linarith)
-    rw [show -a + -u = -(a + u) by ring, Real.cos_neg, Real.cos_neg, Real.sin_neg] at h
-    simpa [show Real.cos (a + u) - (Real.cos a - -Real.sin a * -u) =
-        Real.cos (a + u) - (Real.cos a - Real.sin a * u) by ring,
-      show (-u) ^ 2 / 2 = u ^ 2 / 2 by ring] using h
+theorem chebT_cos (j : Nat) (θ : ℝ) : chebT j (Real.cos θ) = Real.cos ((j : ℝ) * θ) := by
+  induction j using Nat.strong_induction_on with
+  | _ n ih =>
+    match n with
+    | 0 => simp [chebT]
+    | 1 => simp [chebT]
+    | k + 2 =>
+      simp only [chebT]
+      rw [ih (k + 1) (by omega), ih k (by omega)]
+      have h1 : ((k + 2 : Nat) : ℝ) * θ = ((k + 1 : Nat) : ℝ) * θ + θ := by push_cast; ring
+      have h2 : ((k : Nat) : ℝ) * θ = ((k + 1 : Nat) : ℝ) * θ - θ := by push_cast; ring
+      rw [h1, h2, Real.cos_add, Real.cos_sub]; ring
 
-theorem cos_taylor_rem3 (a u : ℝ) :
-    |Real.cos (a + u) - (Real.cos a - Real.sin a * u - Real.cos a * u ^ 2 / 2)| ≤ |u| ^ 3 / 6 := by
-  have hpos : ∀ (b t : ℝ), 0 ≤ t →
-      |Real.cos (b + t) - (Real.cos b - Real.sin b * t - Real.cos b * t ^ 2 / 2)| ≤ t ^ 3 / 6 := by
-    intro b t ht
-    have hsin2 : ∀ s ≥ 0, |(-Real.sin (b + s)) - (-Real.sin b - Real.cos b * s)| ≤ s ^ 2 / 2 := by
-      intro s _
-      have h := cos_taylor_rem2 (b + Real.pi / 2) s
-      rwa [show b + Real.pi / 2 + s = (b + s) + Real.pi / 2 by ring,
-        Real.cos_add_pi_div_two, Real.cos_add_pi_div_two, Real.sin_add_pi_div_two] at h
-    rw [abs_le]; constructor
-    · have h := mono_of_hasDerivAt_nonneg
-        (f := fun s => Real.cos (b + s) - (Real.cos b - Real.sin b * s - Real.cos b * s ^ 2 / 2) + s ^ 3 / 6)
-        (f' := fun s => (-Real.sin (b + s) - (-Real.sin b - Real.cos b * s)) + s ^ 2 / 2) ht
-        (fun s _ => (((hasDerivAt_shifted_cos b s).sub
-          (((hasDerivAt_const s (Real.cos b)).sub ((hasDerivAt_const s (Real.sin b)).mul (hasDerivAt_id s))).sub
-          (((hasDerivAt_const s (Real.cos b)).mul (hasDerivAt_pow 2 s)).div_const 2))).add
-          ((hasDerivAt_pow 3 s).div_const 6)).congr_deriv (by ring))
-        (fun s hs => by linarith [(abs_le.mp (hsin2 s hs.1)).1])
-      simp only [add_zero] at h; linarith
-    · have h := mono_of_hasDerivAt_nonneg
-        (f := fun s => s ^ 3 / 6 - (Real.cos (b + s) - (Real.cos b - Real.sin b * s - Real.cos b * s ^ 2 / 2)))
-        (f' := fun s => s ^ 2 / 2 - (-Real.sin (b + s) - (-Real.sin b - Real.cos b * s))) ht
-        (fun s _ => (((hasDerivAt_pow 3 s).div_const 6).sub
-          ((hasDerivAt_shifted_cos b s).sub
-          (((hasDerivAt_const s (Real.cos b)).sub ((hasDerivAt_const s (Real.sin b)).mul (hasDerivAt_id s))).sub
-          (((hasDerivAt_const s (Real.cos b)).mul (hasDerivAt_pow 2 s)).div_const 2)))).congr_deriv (by ring))
-        (fun s hs => by linarith [(abs_le.mp (hsin2 s hs.1)).2])
-      simp only [add_zero] at h; linarith
-  by_cases hu : 0 ≤ u
-  · rw [abs_of_nonneg hu]; exact hpos a u hu
-  · have h := hpos (-a) (-u) (by linarith)
-    rw [abs_of_neg (lt_of_not_ge hu)]
-    rw [show -a + -u = -(a + u) by ring, Real.cos_neg, Real.cos_neg, Real.sin_neg] at h
-    simpa [show Real.cos (a + u) - (Real.cos a - -Real.sin a * -u - Real.cos a * (-u) ^ 2 / 2) =
-        Real.cos (a + u) - (Real.cos a - Real.sin a * u - Real.cos a * u ^ 2 / 2) by ring] using h
+theorem pythagorean_tangent_sqrt_le {a b c t : ℝ} (hpyth : a ^ 2 + b ^ 2 = c ^ 2)
+    (hb : 0 < b) (hc : 0 ≤ c) (ht : |t| ≤ 1) :
+    Real.sqrt (1 - t ^ 2) ≤ (c - a * t) / b := by
+  have h1t : 0 ≤ 1 - t ^ 2 := by nlinarith [abs_le.mp ht]
+  have hca : 0 ≤ c - a * t := by
+    have ha : |a| ≤ c := by
+      have : a ^ 2 ≤ c ^ 2 := by nlinarith
+      exact abs_le.mpr ⟨by nlinarith, by nlinarith⟩
+    have hat : |a * t| ≤ c := by rw [abs_mul]; nlinarith [abs_nonneg a, abs_nonneg t]
+    linarith [(abs_le.mp hat).2]
+  rw [Real.sqrt_le_left (div_nonneg hca hb.le), div_pow, le_div_iff₀ (sq_pos_of_pos hb)]
+  nlinarith [sq_nonneg (a - c * t)]
+
+theorem cubic_rect_bound {L w s0 s_cap s : ℝ}
+    (hL : 0 ≤ L) (_hs0_lo : 0 ≤ s0) (_hs0_hi : s0 ≤ s_cap)
+    (hs_lo : 0 ≤ s) (hs_hi : s ≤ s_cap) (hdom : w + 2 * s0 + s_cap ≤ 2) :
+    let F := fun u => (u + w) * (1 - L * (2 * u - u ^ 2))
+    let Fp := 1 - 2 * L * w + (2 * L * w - 4 * L) * s0 + 3 * L * s0 ^ 2
+    F s ≤ F s0 + max (Fp * (s_cap - s0)) (-Fp * s0) := by
+  intro F Fp
+  have hid : F s0 + Fp * (s - s0) - F s = L * (s - s0) ^ 2 * (2 - w - 2 * s0 - s) := by
+    dsimp only [F, Fp]; ring
+  have hrem : 0 ≤ L * (s - s0) ^ 2 * (2 - w - 2 * s0 - s) := by
+    have h1 : 0 ≤ 2 - w - 2 * s0 - s := by linarith
+    positivity
+  have hlin : Fp * (s - s0) ≤ max (Fp * (s_cap - s0)) (-Fp * s0) := by
+    rcases le_total 0 Fp with hfp | hfp
+    · exact le_trans (by nlinarith) (le_max_left _ _)
+    · exact le_trans (by nlinarith) (le_max_right _ _)
+  linarith
 
 private theorem euclid2_triangle (a b c d : ℝ) :
     Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2) ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2) := by
@@ -307,29 +330,30 @@ theorem rotation_table_error_bound (tbl : Nat → Int × Int) (θ : ℝ) (N : Na
         dsimp only [S]; exact_mod_cast hst.1
       have h2 : cn - (cm * c1 - sm * s1) =
           (((tbl (m + 1)).1 : ℝ) * S - (((tbl m).1 : ℝ) * ((tbl 1).1 : ℝ) - ((tbl m).2 : ℝ) * ((tbl 1).2 : ℝ))) / (S * S) := by
-        dsimp only [cn, cm, sm, c1, s1]; field_simp [ne_of_gt hSpos]
+        dsimp only [cn, cm, sm, c1, s1]; field_simp [hSpos.ne']
       rw [h2, abs_div, abs_of_pos (mul_pos hSpos hSpos), div_le_div_iff₀ (mul_pos hSpos hSpos) hSpos]; nlinarith
     have hes : |sn - (sm * c1 + cm * s1)| ≤ 2 / S := by
       have h1 : |((tbl (m + 1)).2 : ℝ) * S - (((tbl m).2 : ℝ) * ((tbl 1).1 : ℝ) + ((tbl m).1 : ℝ) * ((tbl 1).2 : ℝ))| ≤ 2 * S := by
         dsimp only [S]; exact_mod_cast hst.2
       have h2 : sn - (sm * c1 + cm * s1) =
           (((tbl (m + 1)).2 : ℝ) * S - (((tbl m).2 : ℝ) * ((tbl 1).1 : ℝ) + ((tbl m).1 : ℝ) * ((tbl 1).2 : ℝ))) / (S * S) := by
-        dsimp only [sn, sm, cm, c1, s1]; field_simp [ne_of_gt hSpos]
+        dsimp only [sn, sm, cm, c1, s1]; field_simp [hSpos.ne']
       rw [h2, abs_div, abs_of_pos (mul_pos hSpos hSpos), div_le_div_iff₀ (mul_pos hSpos hSpos) hSpos]; nlinarith
-    have h6eq : 2 / S + 2 / S + 2 / S = 6 / S := by ring
+    have h6S : 2 / S + 2 / S + 2 / S = 6 / S := by ring
     have hd1 : |cn - (cm * Real.cos θ - sm * Real.sin θ)| ≤ 6 / S := by
       rw [show cn - (cm * Real.cos θ - sm * Real.sin θ) =
-        (cn - (cm * c1 - sm * s1)) + cm * (c1 - Real.cos θ) - sm * (s1 - Real.sin θ) by ring]
+        ((cn - (cm * c1 - sm * s1)) + cm * (c1 - Real.cos θ)) + (-(sm * (s1 - Real.sin θ))) by ring]
       have ha1 : |cm * (c1 - Real.cos θ)| ≤ 2 / S := by rw [abs_mul]; nlinarith [abs_nonneg (c1 - Real.cos θ)]
       have ha2 : |sm * (s1 - Real.sin θ)| ≤ 2 / S := by rw [abs_mul]; nlinarith [abs_nonneg (s1 - Real.sin θ)]
-      linarith [abs_sub ((cn - (cm * c1 - sm * s1)) + cm * (c1 - Real.cos θ)) (sm * (s1 - Real.sin θ)),
-        abs_add_le (cn - (cm * c1 - sm * s1)) (cm * (c1 - Real.cos θ))]
+      have htr1 := abs_add_le ((cn - (cm * c1 - sm * s1)) + cm * (c1 - Real.cos θ)) (-(sm * (s1 - Real.sin θ)))
+      rw [abs_neg] at htr1
+      linarith [h6S, htr1, abs_add_le (cn - (cm * c1 - sm * s1)) (cm * (c1 - Real.cos θ))]
     have hd2 : |sn - (sm * Real.cos θ + cm * Real.sin θ)| ≤ 6 / S := by
       rw [show sn - (sm * Real.cos θ + cm * Real.sin θ) =
         (sn - (sm * c1 + cm * s1)) + sm * (c1 - Real.cos θ) + cm * (s1 - Real.sin θ) by ring]
       have ha1 : |sm * (c1 - Real.cos θ)| ≤ 2 / S := by rw [abs_mul]; nlinarith [abs_nonneg (c1 - Real.cos θ)]
       have ha2 : |cm * (s1 - Real.sin θ)| ≤ 2 / S := by rw [abs_mul]; nlinarith [abs_nonneg (s1 - Real.sin θ)]
-      linarith [abs_add_le ((sn - (sm * c1 + cm * s1)) + sm * (c1 - Real.cos θ)) (cm * (s1 - Real.sin θ)),
+      linarith [h6S, abs_add_le ((sn - (sm * c1 + cm * s1)) + sm * (c1 - Real.cos θ)) (cm * (s1 - Real.sin θ)),
         abs_add_le (sn - (sm * c1 + cm * s1)) (sm * (c1 - Real.cos θ))]
     have hstep_norm : Real.sqrt ((cn - (cm * Real.cos θ - sm * Real.sin θ)) ^ 2 +
         (sn - (sm * Real.cos θ + cm * Real.sin θ)) ^ 2) ≤ 9 / S := by

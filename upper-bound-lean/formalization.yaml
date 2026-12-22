@@ -2,16 +2,18 @@
 version: "v0.4"
 
 project:
-  name: "An Upper Bound for the Barnard-Steinerberger Constant"
+  name: "Upper Bound C_{1c} <= 41075343 / 100000000 on the Barnard-Steinerberger Autocorrelation Constant"
   description: >-
-    We prove in Lean 4 that for every nonnegative Lebesgue-integrable function
-    f : R -> R there exists t in [0, 1] such that x |-> f(x) f(x + t) is
-    integrable and integral f(x) f(x + t) dx <= (8215343/20000000) *
-    (integral f(x) dx)^2, giving C_1c <= 0.41076715
-    (teorth/optimizationproblems entry 1c). Adapting Sonny's periodized
-    nonlinear rank-1 spike-background duality argument, the proof formalizes
-    the measure-theoretic periodization bridge, two-pass spike localization,
-    and a 7-region degree-24 trigonometric dual certificate in Mathlib.
+    Lean 4.36.0 formalization proving that for every nonnegative integrable
+    function f : R -> R, there exists t in [0, 1] such that x |-> f(x) f(x+t)
+    is integrable and integral f(x) f(x+t) dx <= (41075343 / 100000000) *
+    (integral f(x) dx)^2 (teorth/optimizationproblems constant 1c). The proof
+    builds on the doubled-circle periodization framework on T_{2 L_0}
+    (L_0 = 2 pi / omega, omega = 4.4939095), combining parabolic bump smoothing,
+    four-rectangle opposite-lift phase-spreading bathtub bounds, a degree-36
+    nonnegative cosine kernel, 10 Pythagorean-tangent dual Bernstein certificates,
+    and a 7-step top-down contradiction cover across 15 doubled bands and 13 coarse
+    bands checked inside the Lean kernel.
   authors:
     - "G. Du"
   license: "CC-BY-NC-SA-4.0"
@@ -21,79 +23,70 @@ project:
 classification:
   arxiv:
     - "math.CA"
-    - "math.NT"
     - "math.CO"
   msc2020:
     - "42A85"
-    - "11B30"
     - "26D15"
+    - "65G20"
 
 sources:
-  - title: "Certified nonlinear upper bound C_1c <= 16430687/40000000 = 0.410767175 for the Barnard-Steinerberger autocorrelation constant"
-    authors:
-      - "Sonny"
-    id: "doi:10.5281/zenodo.24730598"
-    type: "other"
-    location: "Zenodo (2026)"
-    relationship: "adapts"
-    author_endorsement: "not-contacted"
-    note: >-
-      Sonny introduced the periodized nonlinear rank-1 spike-background duality
-      method, reporting the candidate bound 16430687/40000000 = 0.410767175
-      (pending independent verification) using a four-region certificate
-      verified with Python/Arb and auxiliary Lean checks. We adapt Sonny's
-      argument using new rational certificates and formalize the periodization
-      and localization steps in Mathlib without reusing code or certificate
-      data from [Son2026].
   - title: "Three convolution inequalities on the real line with connections to additive combinatorics"
     authors:
-      - "Richard C. Barnard"
+      - "Richard Barnard"
       - "Stefan Steinerberger"
-    id: "doi:10.1016/j.jnt.2019.07.001"
+    id: "doi:10.1016/j.jnt.2019.07.018"
     type: "paper"
     location: "Journal of Number Theory 207 (2020), 42-55 (arXiv:1903.08731)"
     relationship: "background"
     author_endorsement: "not-contacted"
-    note: "Theorem 2 gives the upper bound 0.411 ([BS2020])."
+    note: "Introduces the continuous autocorrelation constant C_{1c} and establishes the bound 0.411."
   - title: "On optimal autocorrelation inequalities on the real line"
     authors:
-      - "José Madrid"
-      - "João P. G. Ramos"
-    id: "doi:10.3934/cpaa.2020271"
+      - "Jose Madrid"
+      - "Joao P. G. Ramos"
+    id: "arXiv:2003.06962"
     type: "paper"
-    location: "Communications on Pure and Applied Analysis 20 (2021), no. 1, 369-388 (arXiv:2003.06962)"
+    location: "https://arxiv.org/abs/2003.06962"
     relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Establishes the exact form 1/(2(1+theta_0)) = 0.4107675... and the linear dual test-function barrier."
+  - title: "A doubled circle bound for the Barnard-Steinerberger constant"
+    authors:
+      - "Peter Seelman"
+    id: "https://github.com/Aspect5/teorth-certificates/tree/d8a4994157dad6bcf79aab190815129fef6f3cca/1c-upper-double-period"
+    type: "other"
+    location: "https://github.com/Aspect5/teorth-certificates/tree/d8a4994157dad6bcf79aab190815129fef6f3cca/1c-upper-double-period"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      Equation (1.2) writes 1/(2(1 + theta_0)) explicitly, and Theorem 4.1
-      proves that ||(phi_hat)_+||_1 >= 1/(2(1 + theta_0)) for smooth
-      nonnegative even test functions supported in [-1, 1] with integral 1
-      ([MR2021]).
-  - title: "Generalized difference sets and autocorrelation integrals"
+      Introduces the doubled-circle T_{2 L_0} periodization, parabolic bump window,
+      and four-rectangle opposite-lift variance cancellation ([See2026-1c], 0.4107585*).
+  - title: "Four-radius Fourier-phase doubled-circle upper bound for the Barnard-Steinerberger autocorrelation constant"
     authors:
-      - "Noah Kravitz"
-    id: "doi:10.4064/aa200903-12-1"
-    type: "paper"
-    location: "Acta Arithmetica 199 (2021), no. 2, 199-219 (arXiv:2004.06611)"
-    relationship: "background"
+      - "Abdul Rahim Iqbal"
+    id: "https://github.com/abdulrahimiqbal/verified-world-records/tree/2efde3837be33766c2b1f48a1d4908c89605c780/examples/autocorrelation_1c_ub"
+    type: "other"
+    location: "https://github.com/abdulrahimiqbal/verified-world-records/tree/2efde3837be33766c2b1f48a1d4908c89605c780/examples/autocorrelation_1c_ub"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
     note: >-
-      Relates generalized difference sets to the continuous autocorrelation
-      problem and constructs admissible step functions (Theorems 1.2 and 3.1,
-      [K2021]).
-  - title: "Mathematical exploration and discovery at scale"
+      Introduces Pythagorean-tangent trigonometric duals and Fourier-phase cosine-window
+      bathtub curvature bounds ([Iqb2026v], 0.4107535*).
+  - title: "Degree-26 cosine-kernel and 8-subcase Legendre-dual doubled-circle upper bound for C_{1c}"
     authors:
-      - "Bogdan Georgiev"
-      - "Javier Gómez-Serrano"
-      - "Terence Tao"
-      - "Adam Zsolt Wagner"
-    id: "arxiv:2511.02864"
-    type: "paper"
-    location: "arXiv:2511.02864 (2025)"
-    relationship: "background"
+      - "Nakul Tiruviluamala"
+    id: "https://github.com/theslyprofessor/opt-certs-2026-12/tree/fe2c00328f700e918dc24972cebde44234f5e412/C_1c_ub_v2"
+    type: "other"
+    location: "https://github.com/theslyprofessor/opt-certs-2026-12/tree/fe2c00328f700e918dc24972cebde44234f5e412/C_1c_ub_v2"
+    relationship: "adapts"
     author_endorsement: "not-contacted"
-    note: "Problem 6.6, equation (6.3), in arXiv:2511.02864v3 ([GGSTW2025])."
-  - title: "Optimization Constants in Mathematics: Constant 1c (Barnard-Steinerberger autocorrelation constant)"
+    note: >-
+      Catalog entry [Tir2026-1c-v2] achieving 41075347/100000000 = 0.41075347*
+      (limited independent verification in the catalog). This formalization
+      re-optimizes the period frequency (omega = 4.4939095), degree-36 cosine kernel,
+      10 dual Bernstein certificates, and 28-band ladder to prove
+      41075343/100000000 = 0.41075343 in Lean 4.36.0.
+  - title: "Optimization Problems: Constant 1c (Autocorrelation constant)"
     contributors:
       - name: "Damek Davis"
         role: "maintainer"
@@ -105,13 +98,24 @@ sources:
     type: "other"
     location: "https://github.com/teorth/optimizationproblems/blob/main/constants/1c.md"
     relationship: "background"
-    note: "Target definition and comparison table for constant 1c."
+    author_endorsement: "not-contacted"
+    note: "Catalog accessed December 2026."
+
+related_formalizations:
+  - name: "c1c-barnard-steinerberger-constant (v1, PALOMAR-2026-12-19-000095)"
+    id: "https://github.com/math-optimization-problems/c1c-barnard-steinerberger-constant/tree/22a7a324ad9254b48b0596668410f3cfcfecf8f5/upper-bound-lean"
+    relationship: "supersedes"
+    note: "Prior single-period Lean 4.36.0 upper bound 8215343/20000000 = 0.41076715 ([Du2026-1c])."
+  - name: "autocorrelation_1c_ub ([Iqb2026v])"
+    id: "https://github.com/abdulrahimiqbal/verified-world-records/tree/2efde3837be33766c2b1f48a1d4908c89605c780/examples/autocorrelation_1c_ub"
+    relationship: "adapts"
+    note: "Standalone Lean 4 algebraic/certificate proof for [Iqb2026v] (0.4107535*)."
 
 status:
   scope: >-
-    Proves AutocorrelationC1c.autocorrelation_upper_bound on Mathlib v4.36.0.
-    The Comparator challenge contains one deliberate placeholder excluded from
-    sorry_count.
+    Proves AutocorrelationC1c.autocorrelation_upper_bound in Solution.lean on
+    top of Mathlib v4.36.0. The only placeholder sorry occurs in Challenge.lean,
+    outside the Solution import closure.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -132,76 +136,42 @@ automation:
   methods:
     - method: "agent"
       prompting_notes: >-
-        Offline numerical scripts generated the rational trigonometric tables,
-        Pass-2 exclusion table, and 7-region dual certificates (scripts not
-        included). AI tools assisted with drafting and refactoring the Lean
-        proofs.
-
-related_formalizations:
-  - id: "doi:10.5281/zenodo.24730598"
-    relationship: "other"
-    note: >-
-      Sonny's earlier packet includes auxiliary Lean checks alongside Python/Arb
-      certificate verification. This repository adapts the mathematical
-      framework without reusing its Lean code or certificates and formalizes
-      the periodization and localization reduction in Mathlib.
+        AI assisted formalizing the doubled-period analytic reduction, parabolic
+        smoothing, four-rectangle phase-spreading bounds, integer Bernstein/Taylor
+        checkers, and documentation in Lean 4.36.0. Offline scripts (not included)
+        computed the degree-36 kernel, 10 dual polynomials, and 28-band tables
+        verified inside the Lean kernel.
 
 fidelity:
-  divergences: >-
-    Relative to teorth/optimizationproblems constants/1c.md: (1) nonnegativity
-    is stated pointwise (forall x, 0 <= f x) rather than almost everywhere
-    (equivalent up to modifying f on a null set); (2) the theorem exhibits a
-    shift t in [0, 1] and explicitly requires integrability of the translated
-    product x |-> f(x) f(x + t) to exclude the default zero value of the
-    Bochner integral for nonintegrable functions; (3) the optimal constant
-    C_1c itself is not defined as an infimum or minimum object in Lean.
+  divergences: |
+    Compared to the infimum formulation C_{1c} = sup_{f >= 0} min_{t in [0,1]} (integral f(x) f(x+t) dx) / (integral f(x) dx)^2 on teorth/optimizationproblems constants/1c.md:
+    (1) Solution.lean proves the universal existential form: for every nonnegative integrable f : R -> R, there exists t in [0, 1] such that x |-> f(x) * f(x + t) is integrable and integral f(x) f(x + t) dx <= (41075343 / 100000000) * (integral f(x) dx)^2.
+    (2) Passing from this multiplicative inequality to a ratio upper bound on inf_{t in [0, 1]} (integral f(x) f(x+t) dx) / (integral f(x) dx)^2 for nonzero nonnegative L^1 functions (and hence to C_{1c} <= 41075343 / 100000000) is an immediate division by (integral f)^2 > 0 not restated as a separate sSup theorem.
 
 review:
   status: "unreviewed"
-  notes: "No independent referee report is included."
 
 alignment:
   namespace: "AutocorrelationC1c"
   statements:
-    - source: "teorth/optimizationproblems constant 1c (Barnard-Steinerberger autocorrelation constant)"
+    - source: "Universal autocorrelation upper bound with constant 41075343 / 100000000"
       lean: "AutocorrelationC1c.autocorrelation_upper_bound"
       module: "Solution"
       status: "proved"
-    - source: "Periodization of normalized L^1 densities onto period L_0 = 2 pi / x_0"
-      lean: "AutocorrelationC1c.construct_periodized_density"
-      module: "AutocorrelationC1c.PeriodizationBridge"
+      note: "Proves existence of t in [0, 1] with integrable product and autocorrelation <= (41075343/100000000) * (integral f)^2."
+    - source: "Four-rectangle opposite-lift phase-spreading master energy inequality"
+      lean: "AutocorrelationC1c.doubled_energy_master_ineq"
+      module: "AutocorrelationC1c.DoubledMaster"
       status: "proved"
-      note: >-
-        Transfers any normalized counterexample on R to a periodic density on
-        (-L_0/2, L_0/2] whose circular autocorrelation satisfies the required
-        lower bound almost everywhere and obeys a first-harmonic Fourier
-        deficit identity.
-    - source: "Two-pass flat-top trapezoidal spike localization and Pass-2 exclusion"
-      lean: "AutocorrelationC1c.localize_spike_mass"
-      module: "AutocorrelationC1c.ConcentrationExclusion"
+      note: "Eliminates opposite-lift cross energy via bathtub curvature and variance bounds."
+    - source: "Contradiction of normalized doubled-period density under 7-step top-down ladder"
+      lean: "AutocorrelationC1c.doubled_density_false"
+      module: "AutocorrelationC1c.CertVerify"
       status: "proved"
-      note: >-
-        Constructs by translation a periodized density with spike mass in
-        [40369/100000, 44785/100000] on [-269/20000, 269/20000] and second
-        central moment bound 2 a integral_{-S}^{S} (u - mu_S)^2 F(u) du <=
-        5413 / 10^9.
-    - source: "Continuous curvature bound on each grid cell"
-      lean: "AutocorrelationC1c.regionNegPhiDD_on_cell"
-      module: "AutocorrelationC1c.CurvatureSoundness"
-      status: "proved"
-    - source: "Penalized duality lower bound on each region"
-      lean: "AutocorrelationC1c.regionG_penalized_lower"
-      module: "AutocorrelationC1c.EnvelopeSoundness"
-      status: "proved"
-    - source: "Strict duality gap for each of the seven regions"
-      lean: "AutocorrelationC1c.region_duality_gap_strict"
-      module: "AutocorrelationC1c.EnvelopeSoundness"
-      status: "proved"
-    - source: "Seven-region degree-24 nonlinear spike-background duality contradiction"
-      lean: "AutocorrelationC1c.periodized_density_contradiction"
-      module: "AutocorrelationC1c.DualityContradiction"
-      status: "proved"
-      note: >-
-        Excludes the localized mass range [40369/100000, 44785/100000] using
-        seven certificates covering [40369/100000, 44800/100000] via
-        region_duality_gap_strict.
+      note: "Combines 10 dual Bernstein certificates, 15 doubled bands, and 13 coarse bands."
+
+acknowledgements: >-
+  Builds on the doubled-circle periodization of Peter Seelman ([See2026-1c]),
+  the Pythagorean-tangent dual and Fourier-phase curvature bounds of Abdul Rahim
+  Iqbal ([Iqb2026v]), and the multi-band doubled-circle refinements of Nakul
+  Tiruviluamala ([Tir2026-1c], [Tir2026-1c-v2]).

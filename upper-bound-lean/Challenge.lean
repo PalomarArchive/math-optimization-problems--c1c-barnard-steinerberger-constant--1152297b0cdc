@@ -8,7 +8,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 For every nonnegative integrable function `f : ℝ → ℝ`, there exists `t ∈ [0, 1]` such that
 `x ↦ f x * f (x + t)` is integrable and
-`∫ x, f x * f (x + t) ≤ (8215343 / 20000000) * (∫ x, f x) ^ 2`.
+`∫ x, f x * f (x + t) ≤ (41075343 / 100000000) * (∫ x, f x) ^ 2`.
 -/
 
 @[expose] public section
@@ -17,11 +17,12 @@ namespace AutocorrelationC1c
 
 open MeasureTheory
 
-/-- Rational upper bound `8215343 / 20000000 = 0.41076715` for `C_{1c}`. -/
-noncomputable def autocorrBound : ℝ := (8215343 : ℝ) / (20000000 : ℝ)
+/-- Rational upper bound `41075343 / 100000000 = 0.41075343` for `C_{1c}`. -/
+noncomputable def autocorrBound : ℝ := (41075343 : ℝ) / (100000000 : ℝ)
 
 /-- Main theorem: for any nonnegative integrable `f : ℝ → ℝ`, some shift `t ∈ [0, 1]`
-has integrable product `x ↦ f x * f (x + t)` and satisfies `∫ f(x) f(x + t) dx ≤ (8215343 / 20000000) (∫ f)^2`. -/
+has integrable product `x ↦ f x * f (x + t)` and satisfies
+`∫ f(x) f(x + t) dx ≤ (41075343 / 100000000) (∫ f)^2`. -/
 theorem autocorrelation_upper_bound (f : ℝ → ℝ)
     (hf_int : Integrable f)
     (hf_nn : ∀ x : ℝ, 0 ≤ f x) :
