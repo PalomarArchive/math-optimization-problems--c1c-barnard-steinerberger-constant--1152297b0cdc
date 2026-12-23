@@ -1,0 +1,144 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Lower Bound C_{1c} >= 410378195722515456620959705443425185743805 / 10^42 on the Barnard-Steinerberger Autocorrelation Constant"
+  description: >-
+    Lean 4.36.0 formalization proving that for every admissible constant C in
+    the Barnard-Steinerberger autocorrelation inequality
+    (teorth/optimizationproblems constant 1c),
+    410378195722515456620959705443425185743805 / 10^42 <= C. The proof constructs
+    a 15-piece nonnegative integrable witness (one box spike, thirteen degree-30
+    polynomials in shifted global coordinates with dyadic denominators, and one
+    constant tail) over 55 lag cells from pairwise breakpoint differences,
+    verified via exact truncated-power (Beta-integral) convolution of
+    derivative-jump representations and exact integer Mobius-Descartes
+    positivity inside the Lean kernel.
+  authors:
+    - "G. Du"
+  license: "CC-BY-NC-SA-4.0"
+  responsible_maintainers:
+    - "G. Du"
+
+classification:
+  arxiv:
+    - "math.CA"
+  msc2020:
+    - "42A85"
+    - "26D15"
+    - "11B30"
+
+sources:
+  - title: "Three convolution inequalities on the real line with connections to additive combinatorics"
+    authors:
+      - "R. C. Barnard"
+      - "S. Steinerberger"
+    id: "arXiv:1903.08731"
+    type: "paper"
+    location: "https://arxiv.org/abs/1903.08731"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "[BS2020], J. Number Theory 207 (2020), 42-55."
+  - title: "Lower-bound certificates for the Barnard-Steinerberger autocorrelation constant"
+    authors:
+      - "SeanSagait"
+    id: "https://github.com/SeanSagait/c1c-autocorrelation-certificate/tree/308005a40a6d"
+    type: "other"
+    location: "https://github.com/SeanSagait/c1c-autocorrelation-certificate"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "[Sag2026], Nov 2026. One-spike piecewise-polynomial lower-bound paradigm."
+  - title: "Degree-28 one-spike piecewise polynomial lower bound for C_{1c}"
+    authors:
+      - "Peter Seelman"
+    id: "https://github.com/Aspect5/teorth-certificates/tree/d8a4994157dad6bcf79aab190815129fef6f3cca/1c-lower-one-spike"
+    type: "other"
+    location: "https://github.com/Aspect5/teorth-certificates/tree/d8a4994157dad6bcf79aab190815129fef6f3cca/1c-lower-one-spike"
+    relationship: "adapts"
+    author_endorsement: "not-contacted"
+    note: "[See2026-1c-lb], Dec 2026. Exact rational Bernstein and derivative-jump lower-bound approach."
+  - title: "Optimization Problems: Constant 1c (Barnard-Steinerberger autocorrelation constant)"
+    contributors:
+      - name: "Damek Davis"
+        role: "maintainer"
+      - name: "Paata Ivanisvili"
+        role: "maintainer"
+      - name: "Terence Tao"
+        role: "maintainer"
+    id: "https://teorth.github.io/optimizationproblems/constants/1c.html"
+    type: "other"
+    location: "https://github.com/teorth/optimizationproblems/blob/main/constants/1c.md"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Catalog accessed December 2026."
+
+related_formalizations:
+  - name: "c1c-barnard-steinerberger-constant (upper-bound-lean)"
+    id: "https://github.com/math-optimization-problems/c1c-barnard-steinerberger-constant/tree/22a7a324ad9254b48b0596668410f3cfcfecf8f5/upper-bound-lean"
+    relationship: "other"
+    note: "Sibling Lean 4.36.0 formalization by the same author proving the upper bound on C_{1c}."
+
+status:
+  scope: >-
+    The proof closure consists of Solution.lean and the modules under C1cLB/.
+    Challenge.lean (Comparator placeholder sorry) and AxiomAudit.lean (optional
+    axiom print) are excluded.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "C1cLB.c1c_lower_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      prompting_notes: >-
+        AI assisted formalizing the piecewise-polynomial witness, truncated-power
+        convolution bridge, integer Mobius-Descartes checkers, and documentation
+        in Lean 4.36.0. Offline scripts (not included) generated the 15-piece
+        polynomial witness and precomputed derivative-jump and lag tables
+        verified inside the Lean kernel.
+
+fidelity:
+  divergences: >-
+    Restricts the Barnard-Steinerberger autocorrelation inequality to
+    nonnegative integrable f : R -> R whose autocorrelations
+    x |-> f(x) f(x + t) are integrable on [0, 1]; this only strengthens the
+    lower bound (Bochner convention otherwise).
+
+review:
+  status: "unreviewed"
+
+alignment:
+  namespace: "C1cLB"
+  statements:
+    - source: "410378195722515456620959705443425185743805 / 10^42 <= C for every admissible C"
+      lean: "C1cLB.c1c_lower_bound"
+      module: "Solution"
+      status: "proved"
+    - source: "Soundness of Vincent-Collins-Akritas Mobius-Descartes positivity test"
+      lean: "C1cLB.vcaCheckRec_sound"
+      module: "C1cLB.PolySound"
+      status: "proved"
+    - source: "Exact Beta convolution of truncated power basis functions"
+      lean: "C1cLB.integral_tp_mul_tp"
+      module: "C1cLB.JumpConv"
+      status: "proved"
+    - source: "Kernel certification of all 55 autocorrelation lag cells"
+      lean: "C1cLB.flatLagChain_ok"
+      module: "C1cLB.CertLagAll"
+      status: "proved"
+
+acknowledgements: >-
+  Adapts the one-spike piecewise-polynomial lower-bound paradigm of [Sag2026]
+  and [See2026-1c-lb].
